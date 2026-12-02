@@ -113,6 +113,28 @@ def test_exhausted_transient_failure_stays_failed(runner, monkeypatch):
     assert len(attempts) == 2
 
 
+@pytest.mark.parametrize("status_code", [403, 503])
+def test_real_multiline_http_traceback_preserves_retry_policy(
+    status_code, runner, monkeypatch
+):
+    import traceback
+
+    try:
+        httpx.Response(
+            status_code, request=httpx.Request("GET", "https://example.gob.mx")
+        ).raise_for_status()
+    except httpx.HTTPStatusError:
+        diagnostics = traceback.format_exc()
+    assert runner._failure_kind(diagnostics) == f"http_{status_code}"
+    responses = iter([(False, diagnostics), (True, "Recovered")])
+    monkeypatch.setattr(runner, "_run_script_once", lambda _: next(responses))
+    monkeypatch.setattr(runner.time, "sleep", lambda _: None)
+    attempts = []
+    success, _ = runner.run_script("provider.py", retries=1, attempts=attempts)
+    assert success == (status_code == 503)
+    assert len(attempts) == (2 if status_code == 503 else 1)
+
+
 def test_timeout_retains_partial_stdout_and_stderr(runner, monkeypatch):
     import subprocess
 
@@ -154,4 +176,138 @@ def test_cli_writes_full_report_and_returns_failure(tmp_path, runner, monkeypatc
     assert "dns" in (report_dir / "summary.md").read_text()
     assert (
         "Name or service not known" in (report_dir / (script.name + ".log")).read_text()
+    )
+
+
+def _run_cli_scripts(tmp_path, runner, monkeypatch, scripts):
+    import json
+
+    paths = []
+    for name, code in scripts.items():
+        path = tmp_path / name
+        path.write_text(code, encoding="utf-8")
+        paths.append(str(path))
+    monkeypatch.setattr(runner.glob, "glob", lambda _: paths)
+    directory = tmp_path / "report"
+    monkeypatch.setattr(
+        sys, "argv", ["verify.py", "--all", "--report-dir", str(directory)]
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        runner.main()
+    return exc_info.value.code, json.loads((directory / "summary.json").read_text())
+
+
+OAXACA_DNS_SCRIPT = (
+    "import httpx\n"
+    "print('LEGISMEX_FAILED_HOST=periodicooficial.oaxaca.gob.mx')\n"
+    "raise httpx.ConnectError('[Errno -2] Name or service not known')\n"
+)
+
+
+def test_known_oaxaca_dns_is_visible_warning_with_successful_exit(
+    tmp_path, runner, monkeypatch, capsys
+):
+    code, results = _run_cli_scripts(
+        tmp_path, runner, monkeypatch, {"verify_oaxaca_po.py": OAXACA_DNS_SCRIPT}
+    )
+    assert code == 0
+    assert results == [
+        {
+            "script": "verify_oaxaca_po.py",
+            "status": "unavailable",
+            "cause": "dns",
+            "attempts": 1,
+            "tracking_issue": runner.OAXACA_DNS_ISSUE,
+        }
+    ]
+    output = capsys.readouterr().out
+    assert "::warning" in output
+    assert "¡Todo parece funcionar correctamente!" not in output
+    assert "Fuentes no disponibles: 1" in output
+    assert "ConnectError" in (tmp_path / "report/verify_oaxaca_po.py.log").read_text()
+    assert "[#163]" in (tmp_path / "report/summary.md").read_text()
+
+
+@pytest.mark.parametrize(
+    "script_name,script",
+    [
+        ("verify_another_po.py", OAXACA_DNS_SCRIPT),
+        (
+            "verify_oaxaca_po.py",
+            OAXACA_DNS_SCRIPT.replace(
+                "periodicooficial.oaxaca.gob.mx", "unexpected.example"
+            ),
+        ),
+        (
+            "verify_oaxaca_po.py",
+            OAXACA_DNS_SCRIPT.replace(
+                "print('LEGISMEX_FAILED_HOST=periodicooficial.oaxaca.gob.mx')\n", ""
+            ),
+        ),
+        (
+            "verify_oaxaca_po.py",
+            "print('LEGISMEX_FAILED_HOST=periodicooficial.oaxaca.gob.mx')\n"
+            "print('Name or service not known')\nraise ValueError('Parser broken')\n",
+        ),
+        ("verify_oaxaca_po.py", "raise ValueError('Parser broken')\n"),
+        (
+            "verify_oaxaca_po.py",
+            "import httpx\nraise httpx.ConnectError('CERTIFICATE_VERIFY_FAILED')\n",
+        ),
+        (
+            "verify_oaxaca_po.py",
+            "import httpx\nraise httpx.ConnectTimeout('timed out')\n",
+        ),
+        (
+            "verify_oaxaca_po.py",
+            "import httpx\nhttpx.Response(403, request=httpx.Request('GET','https://example.gob.mx')).raise_for_status()\n",
+        ),
+    ],
+)
+def test_unexpected_failure_still_blocks_audit(
+    tmp_path, runner, monkeypatch, script_name, script
+):
+    code, results = _run_cli_scripts(
+        tmp_path, runner, monkeypatch, {script_name: script}
+    )
+    assert code == 1
+    assert results[0]["status"] == "fail"
+    assert "tracking_issue" not in results[0]
+
+
+def test_oaxaca_recovery_returns_ok_not_unavailable(tmp_path, runner, monkeypatch):
+    code, results = _run_cli_scripts(
+        tmp_path, runner, monkeypatch, {"verify_oaxaca_po.py": "print('Recovered')\n"}
+    )
+    assert code == 0
+    assert results[0]["status"] == "ok"
+    assert "tracking_issue" not in results[0]
+
+
+def test_other_failure_is_not_hidden_by_oaxaca_warning(tmp_path, runner, monkeypatch):
+    code, results = _run_cli_scripts(
+        tmp_path,
+        runner,
+        monkeypatch,
+        {
+            "verify_oaxaca_po.py": OAXACA_DNS_SCRIPT,
+            "verify_other_po.py": "raise ValueError('broken parser')\n",
+        },
+    )
+    assert code == 1
+    assert [row["status"] for row in results] == ["unavailable", "fail"]
+
+
+def test_oaxaca_script_identifies_actual_failed_host(capsys):
+    from legismex.oaxaca_po import OaxacaPoClient
+
+    error = httpx.ConnectError(
+        "Name or service not known",
+        request=httpx.Request("GET", OaxacaPoClient.LIST_URL),
+    )
+    with patch.object(OaxacaPoClient, "obtener_ediciones", side_effect=error):
+        with pytest.raises(httpx.ConnectError):
+            runpy.run_path(str(ROOT / "tests/verify_oaxaca_po.py"), run_name="__main__")
+    assert (
+        "LEGISMEX_FAILED_HOST=periodicooficial.oaxaca.gob.mx" in capsys.readouterr().out
     )

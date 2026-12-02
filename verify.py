@@ -9,6 +9,9 @@ import sys
 import time
 from pathlib import Path
 
+# Remove this exception once the provider's DNS outage tracked in #163 is resolved.
+OAXACA_DNS_ISSUE = "https://github.com/lehcimhdz/legismex/issues/163"
+
 
 def print_header(text):
     print(f"\n{'=' * 60}")
@@ -18,6 +21,14 @@ def print_header(text):
 
 def _failure_kind(output):
     """Classify provider failures without treating them as successful checks."""
+    if "Traceback (most recent call last):" in output:
+        # A previous exception or a printed diagnostic must not hide the final
+        # programming error that actually terminated the verification script.
+        traceback = output.rsplit("Traceback (most recent call last):", 1)[1]
+        # HTTPStatusError includes a second line linking to status-code docs.
+        # Inspect the exception header, not that trailing explanatory line.
+        header = re.search(r"^[A-Za-z_][\w.]*:.*$", traceback, re.MULTILINE)
+        output = header.group(0) if header else traceback.rstrip().splitlines()[-1]
     if "CERTIFICATE_VERIFY_FAILED" in output:
         return "tls"
     if any(
@@ -46,6 +57,18 @@ def _failure_kind(output):
     if "ConnectError" in output or "LegismexConnectionError" in output:
         return "connection"
     return "script"
+
+
+def _known_source_unavailable(script_path, output):
+    """Only Oaxaca PO's known terminal DNS connection error is non-blocking."""
+    if os.path.basename(script_path) != "verify_oaxaca_po.py":
+        return False
+    final_line = output.rstrip().splitlines()[-1] if output.strip() else ""
+    return (
+        final_line.startswith("httpx.ConnectError:")
+        and _failure_kind(final_line) == "dns"
+        and "LEGISMEX_FAILED_HOST=periodicooficial.oaxaca.gob.mx" in output.splitlines()
+    )
 
 
 def _text(output):
@@ -117,12 +140,21 @@ def _write_report(report_dir, results):
     rows = [
         "# Auditoría de scrapers",
         "",
-        "| Script | Resultado | Causa | Intentos |",
-        "| --- | --- | --- | --- |",
+        f"Correctas: {sum(r['status'] == 'ok' for r in results)} · "
+        f"Fuentes no disponibles: {sum(r['status'] == 'unavailable' for r in results)} · "
+        f"Fallos: {sum(r['status'] == 'fail' for r in results)}",
+        "",
+        "| Script | Resultado | Causa | Intentos | Seguimiento |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for result in results:
+        tracking = (
+            f"[#163]({result['tracking_issue']})"
+            if result.get("tracking_issue")
+            else ""
+        )
         rows.append(
-            f"| {result['script']} | {result['status']} | {result['cause']} | {result['attempts']} |"
+            f"| {result['script']} | {result['status']} | {result['cause']} | {result['attempts']} | {tracking} |"
         )
     (directory / "summary.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     (directory / "summary.json").write_text(
@@ -196,7 +228,7 @@ def main():
 
     print_header(f"🤖 Ejecutando Verificaciones Legismex ({len(scripts)} scripts)")
 
-    resultados = {"ok": 0, "fail": 0}
+    resultados = {"ok": 0, "unavailable": 0, "fail": 0}
     failed_scripts = []
     report = []
     report_dir = Path(args.report_dir) if args.report_dir else None
@@ -212,23 +244,31 @@ def main():
             "cause": attempts[-1]["cause"],
             "attempts": len(attempts),
         }
+        if not success and _known_source_unavailable(script, output):
+            result["status"] = "unavailable"
+            result["tracking_issue"] = OAXACA_DNS_ISSUE
+            print(
+                "::warning title=Oaxaca PO no disponible::"
+                "El proveedor sigue sin resolver por DNS. "
+                f"La consulta diaria se mantiene; seguimiento en {OAXACA_DNS_ISSUE}"
+            )
         report.append(result)
         if report_dir:
             (report_dir / (result["script"] + ".log")).write_text(
                 output, encoding="utf-8"
             )
             _write_report(report_dir, report)
+        resultados[result["status"]] += 1
         if success:
-            resultados["ok"] += 1
             if args.verbose:
                 print(output)
-        else:
-            resultados["fail"] += 1
+        elif result["status"] == "fail":
             failed_scripts.append(os.path.basename(script))
 
     print_header("📊 RESUMEN FINAL")
     print(f"Total ejecutados: {len(scripts)}")
     print(f"✅ Exitosos: {resultados['ok']}")
+    print(f"⚠️ Fuentes no disponibles: {resultados['unavailable']}")
     print(f"❌ Fallidos: {resultados['fail']}")
 
     if failed_scripts:
@@ -237,6 +277,11 @@ def main():
             print(f"  - {fs}")
 
         sys.exit(1)
+    elif resultados["unavailable"]:
+        print(
+            f"\nAuditoría completada con advertencias. Seguimiento: {OAXACA_DNS_ISSUE}"
+        )
+        sys.exit(0)
     else:
         print("\n🎉 ¡Todo parece funcionar correctamente!")
         sys.exit(0)

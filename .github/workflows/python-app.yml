@@ -29,7 +29,7 @@ jobs:
         pip install -e '.[dev]'
 
     - name: Check syntax and undefined names
-      run: ruff check src/ tests/unit/ --select E9,F63,F7,F82
+      run: ruff check src/ tests/unit/ scripts/ verify.py --select E9,F63,F7,F82
 
     - name: Run unit tests without network access
       run: pytest

@@ -1,3 +1,5 @@
+import httpx
+
 from legismex.oaxaca_po.client import OaxacaPoClient
 
 
@@ -39,6 +41,11 @@ def test_oaxaca_po():
 
     except Exception as exc:
         print(f"Error en prueba de P.O.: {exc}")
+        if isinstance(exc, httpx.ConnectError):
+            try:
+                print(f"LEGISMEX_FAILED_HOST={exc.request.url.host}")
+            except RuntimeError:
+                pass  # No request attached: keep the failure blocking.
         raise
 
 
