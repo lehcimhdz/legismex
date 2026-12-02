@@ -24,7 +24,11 @@ def _failure_kind(output):
     if "Traceback (most recent call last):" in output:
         # A previous exception or a printed diagnostic must not hide the final
         # programming error that actually terminated the verification script.
-        output = output.rstrip().splitlines()[-1]
+        traceback = output.rsplit("Traceback (most recent call last):", 1)[1]
+        # HTTPStatusError includes a second line linking to status-code docs.
+        # Inspect the exception header, not that trailing explanatory line.
+        header = re.search(r"^[A-Za-z_][\w.]*:.*$", traceback, re.MULTILINE)
+        output = header.group(0) if header else traceback.rstrip().splitlines()[-1]
     if "CERTIFICATE_VERIFY_FAILED" in output:
         return "tls"
     if any(

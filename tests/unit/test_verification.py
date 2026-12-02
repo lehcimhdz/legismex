@@ -113,6 +113,28 @@ def test_exhausted_transient_failure_stays_failed(runner, monkeypatch):
     assert len(attempts) == 2
 
 
+@pytest.mark.parametrize("status_code", [403, 503])
+def test_real_multiline_http_traceback_preserves_retry_policy(
+    status_code, runner, monkeypatch
+):
+    import traceback
+
+    try:
+        httpx.Response(
+            status_code, request=httpx.Request("GET", "https://example.gob.mx")
+        ).raise_for_status()
+    except httpx.HTTPStatusError:
+        diagnostics = traceback.format_exc()
+    assert runner._failure_kind(diagnostics) == f"http_{status_code}"
+    responses = iter([(False, diagnostics), (True, "Recovered")])
+    monkeypatch.setattr(runner, "_run_script_once", lambda _: next(responses))
+    monkeypatch.setattr(runner.time, "sleep", lambda _: None)
+    attempts = []
+    success, _ = runner.run_script("provider.py", retries=1, attempts=attempts)
+    assert success == (status_code == 503)
+    assert len(attempts) == (2 if status_code == 503 else 1)
+
+
 def test_timeout_retains_partial_stdout_and_stderr(runner, monkeypatch):
     import subprocess
 
