@@ -68,3 +68,10 @@ playwright install chromium
 *   **Iniciativas y Seguimiento:** Obtiene el estatus de trámite, promotores y links directos (PDF/HTML) de asuntos en comisiones.
 
 Revisa el [Tutorial Oficial](tutorial.md) para ver ejemplos de código para cada uno de estos estados.
+
+## Disponibilidad de las fuentes
+
+El Monitor Diario consulta los portales reales desde la red de su runner. La
+[guía del monitor y conectividad](monitor.md) explica cómo interpretar sus
+resultados, los nueve fallos de acceso investigados y la excepción temporal de
+Oaxaca PO.
