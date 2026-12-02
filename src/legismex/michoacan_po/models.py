@@ -1,9 +1,10 @@
-from pydantic import BaseModel
 from typing import Optional
+
+from pydantic import BaseModel
 
 
 class MichoacanPoCategoria(BaseModel):
-    """A category node (year, month, or day) in the WP-Filebase tree."""
+    """A calendar category: YYYY for years, YYYYMM for months, YYYYMMDD for days."""
     cat_id: int
     nombre: str
     tiene_hijos: bool = False

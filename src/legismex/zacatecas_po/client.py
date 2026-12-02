@@ -1,5 +1,14 @@
-import httpx
+import json
+import re
+from datetime import date
 from typing import List, Optional
+from urllib.parse import urljoin
+
+import httpx
+from bs4 import BeautifulSoup
+
+from legismex.exceptions import HTMLParsingError
+
 from .models import ZacatecasPoPublicacion
 
 
@@ -21,6 +30,49 @@ class ZacatecasPoClient:
         docs = json_data.get("Documentos", [])
         return [ZacatecasPoPublicacion.model_validate(doc) for doc in docs]
 
+    @staticmethod
+    def _parse_calendar(
+        html: str, start: str, end: str
+    ) -> List[ZacatecasPoPublicacion]:
+        """Read the public calendar used by the replacement government portal."""
+        if date.fromisoformat(start) > date.fromisoformat(end):
+            raise ValueError("fecha_inicial debe ser anterior a fecha_final")
+        soup = BeautifulSoup(html, "html.parser")
+        for script in soup.find_all("script"):
+            match = re.search(
+                r"window\.portalCalendar\s*=\s*JSON\.parse\('(.+?)'\)",
+                script.get_text(),
+                re.S,
+            )
+            if match:
+                try:
+                    calendar = json.loads(json.loads('"' + match.group(1) + '"'))
+                    publications = []
+                    for day, documents in calendar.items():
+                        if not start <= day <= end:
+                            continue
+                        for document in documents:
+                            if document["type"] != "ordinary":
+                                continue
+                            publications.append(
+                                ZacatecasPoPublicacion(
+                                    objectId=str(document["id"]),
+                                    fechaPublicacion=day.replace("-", "/"),
+                                    titulo=document.get("title")
+                                    or f"Edición ordinaria No. {document['edition']}",
+                                    volumen=str(document["edition"]),
+                                    # /ver is an HTML viewer; its published
+                                    # /archivo sibling serves the actual PDF.
+                                    document_url=urljoin(document["url"], "archivo"),
+                                )
+                            )
+                    return sorted(publications, key=lambda item: item.fecha_publicacion)
+                except (ValueError, KeyError, TypeError, AttributeError) as exc:
+                    raise HTMLParsingError(
+                        "El calendario de Zacatecas tiene un formato inesperado"
+                    ) from exc
+        raise HTMLParsingError("No se encontró el calendario público de Zacatecas")
+
     def _post_request(self, endpoint: str, data: dict) -> List[ZacatecasPoPublicacion]:
         """Ejecuta una petición POST (application/x-www-form-urlencoded)."""
         url = f"{self.BASE_URL}{endpoint}"
@@ -37,7 +89,9 @@ class ZacatecasPoClient:
             resp.raise_for_status()
             return self._parsear_lista(resp.json())
 
-    async def _a_post_request(self, endpoint: str, data: dict) -> List[ZacatecasPoPublicacion]:
+    async def _a_post_request(
+        self, endpoint: str, data: dict
+    ) -> List[ZacatecasPoPublicacion]:
         """Versión asíncrona de _post_request."""
         url = f"{self.BASE_URL}{endpoint}"
         async with httpx.AsyncClient(**self.client_kwargs) as client:
@@ -55,18 +109,26 @@ class ZacatecasPoClient:
 
     # --- Métodos Públicos Síncronos ---
 
-    def obtener_ediciones(self, fecha_inicial: str, fecha_final: str) -> List[ZacatecasPoPublicacion]:
+    def obtener_ediciones(
+        self, fecha_inicial: str, fecha_final: str
+    ) -> List[ZacatecasPoPublicacion]:
         """Obtiene periódicos ordinarios en un rango de fechas (YYYY-MM-DD)."""
-        data = {"fechaInicial": fecha_inicial, "fechaFinal": fecha_final}
-        return self._post_request("/busqueda/periodicoMesAnio", data)
+        with httpx.Client(**self.client_kwargs) as client:
+            response = client.get(self.BASE_URL)
+            response.raise_for_status()
+            return self._parse_calendar(response.text, fecha_inicial, fecha_final)
 
-    def buscar_suplementos(self, titulo: Optional[str] = None) -> List[ZacatecasPoPublicacion]:
+    def buscar_suplementos(
+        self, titulo: Optional[str] = None
+    ) -> List[ZacatecasPoPublicacion]:
         """Obtiene los suplementos. Filtra por título si se proporciona."""
         if titulo:
             return self._post_request("/busqueda/suplementos", {"titulo": titulo})
         return self._get_request("/obtener/suplementos")
 
-    def buscar_leyes(self, descripcion: Optional[str] = None) -> List[ZacatecasPoPublicacion]:
+    def buscar_leyes(
+        self, descripcion: Optional[str] = None
+    ) -> List[ZacatecasPoPublicacion]:
         """Obtiene las leyes. Filtra por descripción si se proporciona."""
         if descripcion:
             return self._post_request("/busqueda/leyes", {"descripcion": descripcion})
@@ -82,18 +144,30 @@ class ZacatecasPoClient:
 
     # --- Métodos Públicos Asíncronos ---
 
-    async def a_obtener_ediciones(self, fecha_inicial: str, fecha_final: str) -> List[ZacatecasPoPublicacion]:
-        data = {"fechaInicial": fecha_inicial, "fechaFinal": fecha_final}
-        return await self._a_post_request("/busqueda/periodicoMesAnio", data)
+    async def a_obtener_ediciones(
+        self, fecha_inicial: str, fecha_final: str
+    ) -> List[ZacatecasPoPublicacion]:
+        async with httpx.AsyncClient(**self.client_kwargs) as client:
+            response = await client.get(self.BASE_URL)
+            response.raise_for_status()
+            return self._parse_calendar(response.text, fecha_inicial, fecha_final)
 
-    async def a_buscar_suplementos(self, titulo: Optional[str] = None) -> List[ZacatecasPoPublicacion]:
+    async def a_buscar_suplementos(
+        self, titulo: Optional[str] = None
+    ) -> List[ZacatecasPoPublicacion]:
         if titulo:
-            return await self._a_post_request("/busqueda/suplementos", {"titulo": titulo})
+            return await self._a_post_request(
+                "/busqueda/suplementos", {"titulo": titulo}
+            )
         return await self._a_get_request("/obtener/suplementos")
 
-    async def a_buscar_leyes(self, descripcion: Optional[str] = None) -> List[ZacatecasPoPublicacion]:
+    async def a_buscar_leyes(
+        self, descripcion: Optional[str] = None
+    ) -> List[ZacatecasPoPublicacion]:
         if descripcion:
-            return await self._a_post_request("/busqueda/leyes", {"descripcion": descripcion})
+            return await self._a_post_request(
+                "/busqueda/leyes", {"descripcion": descripcion}
+            )
         return await self._a_get_request("/obtener/leyes")
 
     async def a_obtener_reglamentos(self) -> List[ZacatecasPoPublicacion]:

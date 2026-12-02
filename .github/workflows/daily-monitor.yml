@@ -10,8 +10,10 @@ on:
 
 jobs:
   monitor:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     permissions:
+      contents: read
       issues: write
     
     steps:
@@ -31,19 +33,39 @@ jobs:
         playwright install chromium
         
     - name: Ejecutar Auditoría Global (verify.py --all)
+      id: audit
       run: |
-        python verify.py --all
-      
+        python verify.py --all --retries 1 --report-dir scraper-report
+
+    - name: Guardar diagnósticos completos
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: scraper-report
+        path: scraper-report/
+        if-no-files-found: warn
+
+    - name: Publicar resumen de auditoría
+      if: always()
+      run: |
+        if [ -f scraper-report/summary.md ]; then
+          cat scraper-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+
     - name: Reporte de Falla
       if: failure()
       uses: actions/github-script@v7
       with:
         script: |
+          const fs = require('fs');
+          const report = fs.existsSync('scraper-report/summary.md')
+            ? fs.readFileSync('scraper-report/summary.md', 'utf8')
+            : 'La auditoría no llegó a generar un reporte. Revisa los pasos de instalación.';
           // Si el paso anterior fracasa, este bot abrirá un Issue de alerta.
           await github.rest.issues.create({
             owner: context.repo.owner,
             repo: context.repo.repo,
             title: '🚨 Alerta: Monitor Diario detectó una caída en un Scraper',
-            body: `El monitor automatizado acaba de fallar.\n\nEs altamente probable que el HTML de algún portal del Gobierno haya cambiado de diseño, que haya expirado un certificado SSL, o que tengan protección de Cloudflare activa.\n\nRevisa la pestaña "Actions" de GitHub para ver el \`Traceback\` completo y saber cuál estado está afectado.`,
+            body: `${report}\n\n[Ejecución y logs completos](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}). Descarga el artefacto scraper-report para ver el diagnóstico de cada intento.`,
             labels: ['bug']
           })

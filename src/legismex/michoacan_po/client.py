@@ -1,111 +1,162 @@
+"""Public digital archive of the Michoacán government."""
+
+import calendar
+from datetime import date
+from typing import List, Optional
+from urllib.parse import urljoin
+
 import httpx
 from bs4 import BeautifulSoup
-from typing import Dict, List, Optional
+
+from legismex.exceptions import APIResponseError, HTMLParsingError
+
 from .models import MichoacanPoArchivo, MichoacanPoCategoria
+
+MESES = (
+    "Enero",
+    "Febrero",
+    "Marzo",
+    "Abril",
+    "Mayo",
+    "Junio",
+    "Julio",
+    "Agosto",
+    "Septiembre",
+    "Octubre",
+    "Noviembre",
+    "Diciembre",
+)
 
 
 class MichoacanPoClient:
-    """Client for the Periódico Oficial del Estado de Michoacán.
+    """Navigate the replacement digital archive by year, month and day.
 
-    Navigates the WP-Filebase AJAX tree at periodicooficial.michoacan.gob.mx
-    to list years, months, days, and individual gazette PDFs.  The archive
-    spans from 1955 to the present.
+    The former WP-Filebase host is no longer available. Category identifiers
+    now encode YYYY, YYYYMM and YYYYMMDD. Obtain fresh IDs through the public
+    navigation methods instead of reusing IDs from the old WordPress tree.
+    Month/day categories represent calendar queries and may have no files.
     """
 
-    BASE_URL = "https://periodicooficial.michoacan.gob.mx"
-    AJAX_URL = f"{BASE_URL}/?wpfilebase_ajax=1"
+    BASE_URL = "https://periodicooficial.segob.michoacan.gob.mx/periodico/portal/"
+    ARCHIVE_URL = urljoin(BASE_URL, "archivo_digital.php")
+    AJAX_URL = urljoin(BASE_URL, "ajax_busqueda_archivo_digital.php")
+    DETAIL_URL = urljoin(BASE_URL, "ajax_carga_expedientes.php")
 
     def __init__(self, client: Optional[httpx.Client] = None):
-        if client is None:
-            self._client = httpx.Client(
-                follow_redirects=True, timeout=30, verify=False)
-        else:
-            self._client = client
-
-    def _fetch_tree(self, base: int = 0) -> list:
-        """Fetch children of a tree node via the WP-Filebase AJAX endpoint."""
-        response = self._client.post(
-            self.AJAX_URL,
-            data={"wpfb_action": "tree", "type": "browser", "base": str(base)},
+        self._client = (
+            client
+            if client is not None
+            else httpx.Client(follow_redirects=True, timeout=30)
         )
-        response.raise_for_status()
-        return response.json()
-
-    @staticmethod
-    def _parse_name(html: str) -> str:
-        """Extract the display name from a WP-Filebase node's HTML."""
-        soup = BeautifulSoup(html, "html.parser")
-        link = soup.find("a")
-        return link.get_text(strip=True) if link else ""
-
-    @staticmethod
-    def _parse_url(html: str) -> str:
-        """Extract the URL from a WP-Filebase file node."""
-        soup = BeautifulSoup(html, "html.parser")
-        link = soup.find("a")
-        return link.get("href", "") if link else ""
+        self._files_by_date = {}
 
     def obtener_anios(self) -> List[MichoacanPoCategoria]:
-        """List all available years in the archive.
-
-        Returns:
-            Sorted list of year categories (most recent first).
-        """
-        nodes = self._fetch_tree(0)
-        years: List[MichoacanPoCategoria] = []
-        for node in nodes:
-            if node.get("type") != "cat":
-                continue
-            cat_id = node.get("cat_id")
-            if cat_id is None or cat_id == 0:
-                continue
-            name = self._parse_name(node.get("text", ""))
-            if not name.isdigit():
-                continue
-            year_int = int(name)
-            if year_int < 1900 or year_int > 2100:
-                continue
-            years.append(
-                MichoacanPoCategoria(
-                    cat_id=int(cat_id),
-                    nombre=name,
-                    tiene_hijos=node.get("hasChildren", False),
-                )
-            )
-        years.sort(key=lambda y: int(y.nombre), reverse=True)
-        return years
+        """List years advertised by the official archive, newest first."""
+        response = self._client.get(self.ARCHIVE_URL)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+        selector = soup.select_one("select#anio")
+        if selector is None:
+            raise HTMLParsingError("No se encontró el selector de años de Michoacán")
+        years = {
+            int(option["value"])
+            for option in selector.select("option[value]")
+            if option["value"].isdigit() and 1900 <= int(option["value"]) <= 2100
+        }
+        return [
+            MichoacanPoCategoria(cat_id=year, nombre=str(year), tiene_hijos=True)
+            for year in sorted(years, reverse=True)
+        ]
 
     def obtener_meses(self, cat_id_anio: int) -> List[MichoacanPoCategoria]:
-        """List months available within a year category.
-
-        Args:
-            cat_id_anio: The cat_id of the year (from obtener_anios).
-        """
-        nodes = self._fetch_tree(cat_id_anio)
-        months: List[MichoacanPoCategoria] = []
-        for node in nodes:
-            if node.get("type") != "cat":
-                continue
-            cid = node.get("cat_id")
-            if cid is None or cid == 0:
-                continue
-            name = self._parse_name(node.get("text", ""))
-            months.append(
-                MichoacanPoCategoria(
-                    cat_id=int(cid),
-                    nombre=name,
-                    tiene_hijos=node.get("hasChildren", False),
-                )
+        """Return calendar month categories for a year (YYYY), newest first."""
+        if not 1900 <= cat_id_anio <= 2100:
+            raise ValueError("Obtén un cat_id de año nuevo mediante obtener_anios()")
+        today = date.today()
+        last = today.month if cat_id_anio == today.year else 12
+        return [
+            MichoacanPoCategoria(
+                cat_id=cat_id_anio * 100 + month,
+                nombre=MESES[month - 1],
+                tiene_hijos=True,
             )
-        return months
+            for month in range(last, 0, -1)
+        ]
 
     def obtener_dias(self, cat_id_mes: int) -> List[MichoacanPoCategoria]:
-        """List days available within a month category.
+        """Return calendar day categories for a month (YYYYMM), newest first."""
+        year, month = divmod(cat_id_mes, 100)
+        date(year, month, 1)  # Validate caller-supplied IDs.
+        last = calendar.monthrange(year, month)[1]
+        today = date.today()
+        if (year, month) == (today.year, today.month):
+            last = today.day
+        return [
+            MichoacanPoCategoria(
+                cat_id=cat_id_mes * 100 + day,
+                nombre=str(day),
+                tiene_hijos=True,
+            )
+            for day in range(last, 0, -1)
+        ]
 
-        Args:
-            cat_id_mes: The cat_id of the month (from obtener_meses).
-        """
-        return self.obtener_meses(cat_id_mes)  # same structure
+    def _day_files(self, day: date) -> List[MichoacanPoArchivo]:
+        if day in self._files_by_date:
+            return self._files_by_date[day]
+        response = self._client.post(self.AJAX_URL, data={"fecha": day.isoformat()})
+        response.raise_for_status()
+        rows = response.json()
+        if not isinstance(rows, list) or len(rows) % 8:
+            raise APIResponseError(
+                "Formato inesperado del archivo digital de Michoacán"
+            )
+        if len(rows) >= 500 * 8:
+            raise APIResponseError(
+                "Michoacán alcanzó el límite de resultados diarios; la respuesta podría estar incompleta"
+            )
+        files = []
+        seen = set()
+        for offset in range(0, len(rows), 8):
+            button = BeautifulSoup(rows[offset + 5], "html.parser").find("a")
+            if button is None:
+                raise HTMLParsingError(
+                    "No se encontró el identificador de la publicación de Michoacán"
+                )
+            call = button.get("onclick", "")
+            try:
+                file_id = int(call.partition("mostrarModalFicha(")[2].partition(")")[0])
+            except ValueError as exc:
+                raise HTMLParsingError("Identificador de Michoacán no válido") from exc
+            if file_id in seen:
+                continue
+            detail = self._client.post(self.DETAIL_URL, data={"archivoDir": file_id})
+            detail.raise_for_status()
+            record = detail.json()
+            if not isinstance(record, dict) or not record.get("periodico_url"):
+                raise APIResponseError(
+                    "La publicación de Michoacán no contiene un enlace PDF"
+                )
+            if record.get("fecha_publicacion") != day.isoformat():
+                raise APIResponseError(
+                    "Michoacán devolvió una publicación de una fecha distinta a la solicitada"
+                )
+            files.append(
+                MichoacanPoArchivo(
+                    file_id=file_id,
+                    nombre=record["nombre"],
+                    # The encrypted query is opaque: preserve '+' and '/' verbatim,
+                    # just as the portal's PDF iframe does.
+                    url_pdf=urljoin(self.BASE_URL, "pdfperiodico.php")
+                    + "?"
+                    + record["periodico_url"],
+                    anio=str(day.year),
+                    mes=MESES[day.month - 1],
+                    dia=str(day.day),
+                )
+            )
+            seen.add(file_id)
+        self._files_by_date[day] = files
+        return files
 
     def obtener_archivos(
         self,
@@ -114,81 +165,50 @@ class MichoacanPoClient:
         mes: Optional[str] = None,
         dia: Optional[str] = None,
     ) -> List[MichoacanPoArchivo]:
-        """List PDF files inside a given category (day or month).
+        """List files directly under a day (YYYYMMDD).
 
-        This method returns only file nodes at the given level.  If the
-        category still contains sub-categories (months or days), those
-        are skipped — use obtener_meses / obtener_dias to descend first.
-
-        Args:
-            cat_id: Category ID to list files from.
-            anio: Optional year label for metadata.
-            mes: Optional month label for metadata.
-            dia: Optional day label for metadata.
+        Year/month categories contain day categories, with no direct files.
         """
-        nodes = self._fetch_tree(cat_id)
-        files: List[MichoacanPoArchivo] = []
-        for node in nodes:
-            fid = node.get("file_id")
-            if fid is None:
-                continue
-            name = self._parse_name(node.get("text", ""))
-            url = self._parse_url(node.get("text", ""))
-            files.append(
-                MichoacanPoArchivo(
-                    file_id=int(fid),
-                    nombre=name,
-                    url_pdf=url,
-                    anio=anio,
-                    mes=mes,
-                    dia=dia,
-                )
+        if 1900 <= cat_id <= 2100:
+            return []
+        if len(str(cat_id)) == 6:
+            year, month = divmod(cat_id, 100)
+            date(year, month, 1)
+            return []
+        year, month_day = divmod(cat_id, 10000)
+        month, day = divmod(month_day, 100)
+        return [
+            item.model_copy(
+                update={
+                    "anio": anio or item.anio,
+                    "mes": mes or item.mes,
+                    "dia": dia or item.dia,
+                }
             )
-        return files
+            for item in self._day_files(date(year, month, day))
+        ]
 
     def obtener_archivos_por_fecha(
-        self, anio: int, mes: Optional[str] = None
+        self,
+        anio: int,
+        mes: Optional[str] = None,
     ) -> List[MichoacanPoArchivo]:
-        """Convenience method: list all PDFs for a year (or year+month).
+        """List complete PDFs for a year or a Spanish month name.
 
-        Args:
-            anio: Year to search (e.g. 2025).
-            mes: Optional month name in Spanish (e.g. "Enero").
-
-        Returns:
-            List of all PDF files found, descending to the day level.
+        Query individual dates because the portal truncates broad year searches
+        at 500 results. Errors propagate instead of returning a partial archive.
         """
-        years = self.obtener_anios()
-        year_cat = next(
-            (y for y in years if y.nombre == str(anio)), None
-        )
-        if year_cat is None:
-            return []
-
-        months = self.obtener_meses(year_cat.cat_id)
+        if mes is not None and mes.casefold() not in {
+            name.casefold() for name in MESES
+        }:
+            raise ValueError("mes debe ser un nombre de mes en español")
+        months = self.obtener_meses(anio)
         if mes:
             months = [
-                m for m in months
-                if m.nombre.lower() == mes.lower()
+                month for month in months if month.nombre.casefold() == mes.casefold()
             ]
-
-        all_files: List[MichoacanPoArchivo] = []
+        files = []
         for month in months:
-            days = self.obtener_dias(month.cat_id)
-            for day in days:
-                files = self.obtener_archivos(
-                    day.cat_id,
-                    anio=str(anio),
-                    mes=month.nombre,
-                    dia=day.nombre,
-                )
-                all_files.extend(files)
-            # Also check for files directly under the month (no day sub-folder)
-            direct = self.obtener_archivos(
-                month.cat_id,
-                anio=str(anio),
-                mes=month.nombre,
-            )
-            all_files.extend(direct)
-
-        return all_files
+            for day in self.obtener_dias(month.cat_id):
+                files.extend(self.obtener_archivos(day.cat_id))
+        return files
