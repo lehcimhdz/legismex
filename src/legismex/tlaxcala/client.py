@@ -1,6 +1,11 @@
+import ssl
+from pathlib import Path
+from typing import List, Optional
+
+import certifi
 import httpx
 from bs4 import BeautifulSoup
-from typing import List, Optional
+
 from .models import TlaxcalaDocumento
 
 
@@ -34,7 +39,16 @@ class TlaxcalaClient:
 
     def __init__(self, client: Optional[httpx.Client] = None):
         if client is None:
-            self._client = httpx.Client(follow_redirects=True, timeout=60)
+            # The portal omits the DV R36 intermediate in its TLS chain.
+            # Complete the chain using Sectigo's published certificate while
+            # retaining root, hostname, and expiration verification.
+            context = ssl.create_default_context(cafile=certifi.where())
+            context.load_verify_locations(
+                cafile=str(Path(__file__).with_name("sectigo-dv-r36.pem"))
+            )
+            self._client = httpx.Client(
+                follow_redirects=True, timeout=60, verify=context
+            )
         else:
             self._client = client
         self._soup: Optional[BeautifulSoup] = None

@@ -1,35 +1,78 @@
+"""Public Gaceta Parlamentaria portal of the Guerrero Congress."""
+
+from typing import List, Optional
+from urllib.parse import parse_qs, urljoin, urlsplit
+
 import httpx
 from bs4 import BeautifulSoup
-from typing import List, Optional
-from .models import GuerreroGaceta, GuerreroDocumento
+
+from legismex.exceptions import DocumentNotFoundError, HTMLParsingError
+
+from .models import GuerreroDocumento, GuerreroGaceta
 
 
 class GuerreroClient:
-    """Client for the Gaceta Parlamentaria del Congreso de Guerrero
-    (LXIV Legislatura).
+    """Read the official replacement at gaceta.congresogro.com.
 
-    Scrapes the paginated list at ``sialgro.dcrsoft.com.mx/gacetaparlamentaria``
-    and each gazette's detail page to extract session documents with their
-    PDF links (hosted at ``congresogro.com/assets/``).
+    The public index exposes the 20 most recent gazettes. Pagination, keyword
+    filtering and the returned total refer to that index, not the full archive.
+    Older known gazette IDs remain accessible with obtener_documentos().
     """
 
-    BASE_URL = "http://sialgro.dcrsoft.com.mx/gacetaparlamentaria"
-    LIST_URL = f"{BASE_URL}/gazettes/"
+    BASE_URL = "https://gaceta.congresogro.com/"
+    LIST_URL = BASE_URL
 
     def __init__(self, client: Optional[httpx.Client] = None):
-        if client is None:
-            self._client = httpx.Client(follow_redirects=True, timeout=30)
-        else:
-            self._client = client
+        self._client = (
+            client
+            if client is not None
+            else httpx.Client(follow_redirects=True, timeout=30)
+        )
 
     def _fetch_soup(self, url: str) -> BeautifulSoup:
-        r = self._client.get(url)
-        r.raise_for_status()
-        return BeautifulSoup(r.text, "html.parser")
+        response = self._client.get(url)
+        response.raise_for_status()
+        return BeautifulSoup(response.text, "html.parser")
 
-    # ------------------------------------------------------------------
-    # List
-    # ------------------------------------------------------------------
+    @staticmethod
+    def _documents(soup: BeautifulSoup) -> List[GuerreroDocumento]:
+        documents = []
+        for section in soup.select(".gaceta-main .gaceta-section"):
+            heading = section.find("h2")
+            if heading is None:
+                raise HTMLParsingError("Sección de Guerrero sin tipo de documento")
+            for article in section.select(".gaceta-item"):
+                link = article.select_one("a.gaceta-item-file[href]")
+                if link is None:
+                    continue
+                description = article.select_one(".gaceta-item-action")
+                body = article.select_one(".gaceta-item-body")
+                documents.append(
+                    GuerreroDocumento(
+                        tipo=heading.get_text(" ", strip=True),
+                        descripcion=description.get_text(" ", strip=True)
+                        if description
+                        else "",
+                        url_pdf=urljoin(GuerreroClient.BASE_URL, link["href"]),
+                        contenido=body.get_text(" ", strip=True) if body else None,
+                    )
+                )
+        return documents
+
+    @staticmethod
+    def _populate(gazette: GuerreroGaceta, soup: BeautifulSoup, documents: bool):
+        title = soup.select_one(".gaceta-doc-title strong")
+        published = soup.select_one(".gaceta-doc-title span")
+        if title is None or published is None:
+            raise DocumentNotFoundError(
+                f"No se encontró la gaceta de Guerrero {gazette.id}"
+            )
+        gazette.nombre = title.get_text(" ", strip=True)
+        gazette.fecha = published.get_text(" ", strip=True).removeprefix(
+            "Fecha de publicación: "
+        )
+        if documents:
+            gazette.documentos = GuerreroClient._documents(soup)
 
     def obtener_gacetas(
         self,
@@ -38,116 +81,58 @@ class GuerreroClient:
         buscar: Optional[str] = None,
         con_documentos: bool = False,
     ) -> tuple[List[GuerreroGaceta], int]:
-        """Fetch the paginated list of gazettes.
-
-        Args:
-            pagina: 1-based page number.
-            limite: Results per page (default 20, max ~100).
-            buscar: Optional keyword search on gazette name.
-            con_documentos: If True, also fetches each gazette's detail
-                page to populate the ``documentos`` list.  This is slower
-                because it makes one extra HTTP request per gazette.
-
-        Returns:
-            A tuple of (list of GuerreroGaceta, total_records).
-        """
-        params: dict = {"limit_start": pagina, "limit_count": limite}
+        """Page/filter the published recent index; total counts that index only."""
+        if pagina < 1 or limite < 1:
+            raise ValueError("pagina y limite deben ser positivos")
+        soup = self._fetch_soup(self.LIST_URL)
+        index = soup.select_one(".recent-dates")
+        if index is None:
+            raise HTMLParsingError("No se encontró el índice reciente de Guerrero")
+        gazettes = []
+        details = {}
+        for link in index.select("a[href]"):
+            ids = parse_qs(urlsplit(link["href"]).query).get("gaceta")
+            if not ids:
+                continue
+            gazette = GuerreroGaceta(
+                id=int(ids[0]),
+                nombre=link.get_text(" ", strip=True),
+                fecha="",
+                url_detalle=urljoin(self.BASE_URL, link["href"]),
+            )
+            if "is-active" in link.get("class", []):
+                details[gazette.id] = soup
+            gazettes.append(gazette)
         if buscar:
-            url = f"{self.BASE_URL}/gazettes/List"
-            params["search"] = buscar
-        else:
-            url = self.LIST_URL
-
-        soup = self._fetch_soup(
-            f"{url}?{'&'.join(f'{k}={v}' for k, v in params.items())}")
-
-        # Total records
-        total_span = soup.select_one("span.total-records")
-        total = int(total_span.get_text(strip=True)) if total_span else 0
-
-        # Parse rows
-        tbody = soup.select_one("tbody.page-data")
-        gacetas: List[GuerreroGaceta] = []
-
-        if tbody:
-            for tr in tbody.find_all("tr"):
-                cells = tr.find_all(["td", "th"])
-                if len(cells) < 5:
-                    continue
-
-                # cells: [#, id, name, date, auth, btn]
-                id_link = cells[1].find("a", href=True)
-                gac_id = int(id_link.get_text(strip=True)) if id_link else 0
-                url_detalle = id_link["href"] if id_link else ""
-                nombre = cells[2].get_text(strip=True)
-                fecha_span = cells[3].find("span")
-                fecha = fecha_span.get_text(
-                    strip=True) if fecha_span else cells[3].get_text(strip=True)
-
-                gaceta = GuerreroGaceta(
-                    id=gac_id,
-                    nombre=nombre,
-                    fecha=fecha,
-                    url_detalle=url_detalle,
-                )
-
-                if con_documentos:
-                    gaceta.documentos = self._fetch_documentos(url_detalle)
-
-                gacetas.append(gaceta)
-
-        return gacetas, total
-
-    # ------------------------------------------------------------------
-    # Detail
-    # ------------------------------------------------------------------
+            matches = []
+            for gazette in gazettes:
+                detail = details.get(gazette.id)
+                if detail is None:
+                    detail = self._fetch_soup(gazette.url_detalle)
+                    details[gazette.id] = detail
+                self._populate(gazette, detail, con_documentos)
+                if buscar.casefold() in gazette.nombre.casefold():
+                    matches.append(gazette)
+            gazettes = matches
+        total = len(gazettes)
+        start = (pagina - 1) * limite
+        page = gazettes[start : start + limite]
+        if not buscar:
+            for gazette in page:
+                detail = details.get(gazette.id)
+                if detail is None:
+                    detail = self._fetch_soup(gazette.url_detalle)
+                self._populate(gazette, detail, con_documentos)
+        return page, total
 
     def obtener_documentos(self, gaceta_id: int) -> List[GuerreroDocumento]:
-        """Fetch all documents for a specific gazette by its ID.
-
-        Args:
-            gaceta_id: The numeric gazette identifier.
-
-        Returns:
-            List of GuerreroDocumento with tipo, descripción, and url_pdf.
-        """
-        url = f"{self.BASE_URL}/gazettes/view/{gaceta_id}"
-        return self._fetch_documentos(url)
+        """Read published PDF documents by ID, including older known gazettes."""
+        return self._fetch_documentos(f"{self.BASE_URL}?gaceta={gaceta_id}")
 
     def _fetch_documentos(self, url: str) -> List[GuerreroDocumento]:
-        """Parse the documents table from a gazette detail page."""
         soup = self._fetch_soup(url)
-        tables = soup.find_all("table")
-        if len(tables) < 2:
-            return []
-
-        doc_table = tables[1]
-        docs: List[GuerreroDocumento] = []
-
-        for tr in doc_table.find_all("tr")[1:]:  # skip header
-            cells = tr.find_all(["td", "th"])
-            if len(cells) < 4:
-                continue
-
-            # cells: [#, Tipo, Descripción, Archivo(link), Contenido]
-            tipo = cells[1].get_text(strip=True)
-            descripcion = cells[2].get_text(strip=True)
-
-            pdf_link = cells[3].find("a", href=True)
-            if not pdf_link:
-                continue
-            url_pdf = pdf_link["href"]
-
-            contenido = cells[4].get_text(
-                strip=True) if len(cells) > 4 else None
-
-            docs.append(
-                GuerreroDocumento(
-                    tipo=tipo,
-                    descripcion=descripcion,
-                    url_pdf=url_pdf,
-                    contenido=contenido,
-                )
+        if soup.select_one(".gaceta-doc-title") is None:
+            raise DocumentNotFoundError(
+                "No se encontró la gaceta de Guerrero solicitada"
             )
-
-        return docs
+        return self._documents(soup)

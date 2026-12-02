@@ -1,5 +1,6 @@
-from pydantic import BaseModel, ConfigDict, Field, computed_field
 from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
 
 class ZacatecasPoPublicacion(BaseModel):
@@ -7,6 +8,7 @@ class ZacatecasPoPublicacion(BaseModel):
 
     Aplica para Ediciones Ordinarias, Suplementos, Leyes, Reglamentos y Códigos.
     """
+
     model_config = ConfigDict(populate_by_name=True)
 
     object_id: str = Field(alias="objectId")
@@ -31,9 +33,15 @@ class ZacatecasPoPublicacion(BaseModel):
     nombre_archivo: Optional[str] = Field(None, alias="nombre")
     """Nombre del archivo PDF original."""
 
+    document_url: Optional[str] = Field(None, exclude=True)
+    """Enlace publicado por el portal actual; los registros legacy usan object_id."""
+
     @computed_field
     @property
     def url_pdf(self) -> str:
         """URL canónica para descargar el PDF."""
         # Se genera apuntando al endpoint de visualización
-        return f"https://periodico.zacatecas.gob.mx/visualizar/{self.object_id}"
+        return (
+            self.document_url
+            or f"https://periodico.zacatecas.gob.mx/visualizar/{self.object_id}"
+        )

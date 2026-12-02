@@ -163,12 +163,53 @@ python verify.py --estado tlaxcala --modulo po
 python verify.py --estado campeche --modulo po
 python verify.py --estado qroo --modulo po
 python verify.py --all
+python verify.py --all --retries 1 --report-dir scraper-report
 ```
+
+El monitor diario reintenta una vez los timeouts, errores de conexión y HTTP
+5xx. Los errores DNS, TLS, HTTP 4xx y del parser se reportan directamente.
+Si el reintento falla, la auditoría conserva su código de salida de error.
+`--retries` admite de 0 a 3 reintentos; por defecto no reintenta.
+
+`--report-dir` guarda la salida completa de cada intento, `summary.json` y
+`summary.md`. GitHub Actions publica el resumen y adjunta los logs como artefacto
+`scraper-report`, incluso si la auditoría falla. El reporte conserva los fallos
+de las fuentes externas; una respuesta HTTP 403 o un dominio inaccesible requiere
+revisar el portal correspondiente.
 
 La integración continua ahora ejecuta las pruebas unitarias y comprueba las
 importaciones en Python 3.9–3.12. Las anotaciones de Tamaulipas y Veracruz se
 corrigieron para mantener el soporte declarado de Python 3.9; los modelos
 requieren Pydantic 2.
+
+El runner de CI y del monitor se fija en Ubuntu 24.04, con binarios publicados
+para Python 3.9. Cada versión de la matriz se ejecuta de forma independiente.
+Para Tlaxcala, el cliente completa la cadena TLS con el certificado intermedio
+oficial de Sectigo que omite el servidor; mantiene la validación del hostname,
+la vigencia y la raíz de confianza.
+
+Las consultas verificadas el 1 de diciembre de 2026 también se adaptaron a
+los portales nuevos de Guerrero, Michoacán, Veracruz y Zacatecas:
+
+- **Guerrero:** el índice público de `gaceta.congresogro.com` expone las últimas
+  20 gacetas. La paginación, el filtro y el total de `obtener_gacetas` se refieren
+  a ese índice reciente. `obtener_documentos(id)` permite consultar IDs anteriores.
+- **Michoacán:** el archivo digital de la Secretaría de Gobierno sustituye a
+  WP-Filebase. Vuelve a obtener los `cat_id`: ahora codifican `YYYY`, `YYYYMM` y
+  `YYYYMMDD`. Los meses y días son consultas de calendario que pueden estar
+  vacías. Para obtener archivos se consulta cada fecha y su ficha; las consultas
+  de un año completo pueden tardar. Se evita la búsqueda anual truncada a 500
+  resultados y se conservan los tokens opacos de descarga del PDF.
+- **Veracruz:** la consulta histórica usa el endpoint público nuevo y sus
+  enlaces `cargar_pdf.php`. Se mantienen las versiones síncrona y asíncrona.
+- **Zacatecas:** `obtener_ediciones` y `a_obtener_ediciones` consultan el
+  calendario oficial y conservan los enlaces PDF actuales. Los métodos de
+  búsqueda de normativa y suplementos siguen usando sus endpoints legacy;
+  esta corrección cubre la consulta de ediciones ordinarias del monitor.
+
+El dominio `periodicooficial.oaxaca.gob.mx` devuelve NXDOMAIN en DNS público
+en esa fecha. El monitor conserva ese fallo: requiere que el proveedor restaure
+el dominio o publique una dirección alternativa verificable.
 
 La revisión del 12 de octubre de 2026 encontró y corrigió:
 
