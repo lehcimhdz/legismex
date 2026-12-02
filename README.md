@@ -199,6 +199,11 @@ conserva su discusión y actualiza el diagnóstico solo cuando cambia. Crea un
 issue únicamente si no existe uno abierto. Las ejecuciones del monitor se
 serializan para evitar duplicados por consultas simultáneas.
 
+El [diagnóstico de conectividad del Monitor Diario](docs/monitor.md) documenta
+los nueve fallos observados desde Actions, la comparación con el entorno local,
+las pruebas en Ubuntu y macOS y las alternativas de ejecución. Incluye una copia
+de los resultados y distingue esos fallos de la excepción temporal de Oaxaca.
+
 La integración continua ahora ejecuta las pruebas unitarias y comprueba las
 importaciones en Python 3.9–3.12. Las anotaciones de Tamaulipas y Veracruz se
 corrigieron para mantener el soporte declarado de Python 3.9; los modelos

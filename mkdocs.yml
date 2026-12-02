@@ -36,6 +36,7 @@ nav:
   - 📖 Tutorial y Ejemplos: tutorial.md
   - �️ Referencia de Modelos: modelos.md
   - �🛠️ Tipos de Respuesta (Excepciones): excepciones.md
+  - 🩺 Monitor y conectividad: monitor.md
   - 🤝 Guía de Contribución: contributing.md
 
 extra_css:

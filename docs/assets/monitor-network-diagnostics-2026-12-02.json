@@ -1,0 +1,1808 @@
+{
+  "documented_on": "2026-12-02",
+  "document_timezone": "America/Mexico_City",
+  "scope": "Historical diagnostic samples; not a live availability feed",
+  "probe_source": "https://github.com/lehcimhdz/legismex/blob/3ccbfeb6ca2eb0821cc55accb2321eeb54e7d5db/scripts/probe_scraper_network.py",
+  "environments": {
+    "local": {
+      "run": null,
+      "python": "3.13.2 (v3.13.2:4f8bb3947cf, Feb  4 2025, 11:51:10) [Clang 15.0.0 (clang-1500.3.9.4)]",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "openssl": "OpenSSL 3.0.15 3 Sep 2024",
+      "httpx": "0.28.1",
+      "proxy_env_present": {
+        "HTTP_PROXY": false,
+        "HTTPS_PROXY": false,
+        "ALL_PROXY": false
+      },
+      "observations": {
+        "guerrero_po": {
+          "dns_addresses": [
+            "187.141.61.209"
+          ],
+          "variants": {
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.141.61.209",
+              "time_dns": 0.002956,
+              "time_tcp": 0.051058,
+              "time_tls": 0.105139,
+              "time_total": 0.715559,
+              "cloudflare_challenge": false
+            },
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 0.789,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 0.81,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.141.61.209",
+              "time_dns": 0.003649,
+              "time_tcp": 0.055505,
+              "time_tls": 0.109298,
+              "time_total": 0.838409,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.141.61.209",
+              "time_dns": 0.003054,
+              "time_tcp": 0.04871,
+              "time_tls": 0.155086,
+              "time_total": 0.874196,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.141.61.209",
+              "time_dns": 0.003176,
+              "time_tcp": 0.051965,
+              "time_tls": 0.104965,
+              "time_total": 1.219753,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "qroo_po": {
+          "dns_addresses": [
+            "148.235.148.85"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 6.707,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "nginx",
+                "content-type": "text/html; charset=iso-8859-1"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 6.674,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "nginx",
+                "content-type": "text/html; charset=iso-8859-1"
+              }
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "148.235.148.85",
+              "time_dns": 0.001345,
+              "time_tcp": 0.095198,
+              "time_tls": 0.0,
+              "time_total": 6.708746,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "148.235.148.85",
+              "time_dns": 0.001581,
+              "time_tcp": 0.096686,
+              "time_tls": 0.0,
+              "time_total": 6.805133,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "148.235.148.85",
+              "time_dns": 0.001326,
+              "time_tcp": 0.09629,
+              "time_tls": 0.0,
+              "time_total": 6.910911,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "sinaloa_po": {
+          "dns_addresses": [
+            "104.21.53.246",
+            "172.67.221.29",
+            "2606:4700:3031::ac43:dd1d",
+            "2606:4700:3035::6815:35f6"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 5.592,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-ray": "a6367ae53bad99c2-SEA",
+                "content-type": "application/json; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 5.68,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-ray": "a6367ae72cc02f3b-LAX",
+                "content-type": "application/json; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "2606:4700:3031::ac43:dd1d",
+              "time_dns": 0.002619,
+              "time_tcp": 0.058216,
+              "time_tls": 0.125958,
+              "time_total": 5.559733,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Operation timed out after 12004 milliseconds with 0 bytes received",
+              "curl_exit": 28,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.002289,
+              "time_tcp": 0.035569,
+              "time_tls": 0.079517,
+              "time_total": 12.004666,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Operation timed out after 12004 milliseconds with 0 bytes received",
+              "curl_exit": 28,
+              "remote_ip": "2606:4700:3035::6815:35f6",
+              "time_dns": 0.002102,
+              "time_tcp": 0.048662,
+              "time_tls": 0.107515,
+              "time_total": 12.004877,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Operation timed out after 12003 milliseconds with 0 bytes received",
+              "curl_exit": 28,
+              "remote_ip": "2606:4700:3035::6815:35f6",
+              "time_dns": 0.002979,
+              "time_tcp": 0.057534,
+              "time_tls": 0.184745,
+              "time_total": 12.0032,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "sonora_po": {
+          "dns_addresses": [
+            "104.20.41.218",
+            "172.66.155.19",
+            "2606:4700:10::6814:29da",
+            "2606:4700:10::ac42:9b13"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 0.507,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-ray": "a6367b07cb518ad4-LAX",
+                "content-type": "text/html; charset=utf-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 0.524,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-ray": "a6367b0a8e4ed4d9-LAX",
+                "content-type": "text/html; charset=utf-8"
+              }
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.20.41.218",
+              "time_dns": 0.002003,
+              "time_tcp": 0.034487,
+              "time_tls": 0.077329,
+              "time_total": 0.438601,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "2606:4700:10::ac42:9b13",
+              "time_dns": 0.002075,
+              "time_tcp": 0.049779,
+              "time_tls": 0.107414,
+              "time_total": 0.635611,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "2606:4700:10::6814:29da",
+              "time_dns": 0.002751,
+              "time_tcp": 0.060077,
+              "time_tls": 0.133112,
+              "time_total": 0.69958,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "2606:4700:10::6814:29da",
+              "time_dns": 0.001889,
+              "time_tcp": 0.057912,
+              "time_tls": 0.189481,
+              "time_total": 0.810557,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "tabasco_po": {
+          "dns_addresses": [
+            "187.157.9.79"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 0.693,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache/2.4.62 (AlmaLinux) OpenSSL/3.5.8 mod_qos/11.74",
+                "content-type": "text/html; charset=utf-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 0.697,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache/2.4.62 (AlmaLinux) OpenSSL/3.5.8 mod_qos/11.74",
+                "content-type": "text/html; charset=utf-8"
+              }
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.9.79",
+              "time_dns": 0.002739,
+              "time_tcp": 0.054531,
+              "time_tls": 0.136616,
+              "time_total": 0.715346,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.9.79",
+              "time_dns": 0.001112,
+              "time_tcp": 0.053742,
+              "time_tls": 0.12555,
+              "time_total": 0.7042,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.9.79",
+              "time_dns": 0.002177,
+              "time_tcp": 0.051689,
+              "time_tls": 0.107462,
+              "time_total": 0.679256,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.9.79",
+              "time_dns": 0.002677,
+              "time_tcp": 0.052812,
+              "time_tls": 0.168772,
+              "time_total": 0.789083,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "tlaxcala_po": {
+          "dns_addresses": [
+            "187.157.173.179"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 0.279,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "openresty",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 0.295,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "openresty",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.173.179",
+              "time_dns": 0.002272,
+              "time_tcp": 0.053842,
+              "time_tls": 0.121344,
+              "time_total": 0.39377,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.173.179",
+              "time_dns": 0.001489,
+              "time_tcp": 0.044775,
+              "time_tls": 0.111843,
+              "time_total": 0.395033,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.173.179",
+              "time_dns": 0.002777,
+              "time_tcp": 0.045755,
+              "time_tls": 0.102462,
+              "time_total": 0.386164,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.173.179",
+              "time_dns": 0.002432,
+              "time_tcp": 0.044988,
+              "time_tls": 0.158238,
+              "time_total": 0.427432,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "veracruz": {
+          "dns_addresses": [
+            "201.134.138.249"
+          ],
+          "variants": {
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 1.221,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 1.403,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "201.134.138.249",
+              "time_dns": 0.001939,
+              "time_tcp": 0.069596,
+              "time_tls": 0.160029,
+              "time_total": 1.131012,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "201.134.138.249",
+              "time_dns": 0.002392,
+              "time_tcp": 0.07335,
+              "time_tls": 0.157635,
+              "time_total": 1.422609,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "201.134.138.249",
+              "time_dns": 0.001674,
+              "time_tcp": 0.068734,
+              "time_tls": 0.226347,
+              "time_total": 1.343945,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "201.134.138.249",
+              "time_dns": 0.001466,
+              "time_tcp": 0.071951,
+              "time_tls": 0.156424,
+              "time_total": 1.796431,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "veracruz_po": {
+          "dns_addresses": [
+            "187.157.136.28"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 0.162,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache/2.4.52 (Ubuntu)",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 0.154,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache/2.4.52 (Ubuntu)",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.136.28",
+              "time_dns": 0.001848,
+              "time_tcp": 0.047233,
+              "time_tls": 0.103461,
+              "time_total": 0.294216,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.136.28",
+              "time_dns": 0.002719,
+              "time_tcp": 0.049283,
+              "time_tls": 0.104131,
+              "time_total": 0.299944,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.136.28",
+              "time_dns": 0.00259,
+              "time_tcp": 0.05048,
+              "time_tls": 0.107959,
+              "time_total": 0.306075,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.157.136.28",
+              "time_dns": 0.002427,
+              "time_tcp": 0.049367,
+              "time_tls": 0.155953,
+              "time_total": 0.358921,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "zacatecas_po": {
+          "dns_addresses": [
+            "187.237.158.89"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 200,
+              "elapsed": 1.837,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache/2.4.37 (Rocky Linux) OpenSSL/1.1.1k",
+                "content-type": "text/html; charset=utf-8"
+              }
+            },
+            "curl_default": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.237.158.89",
+              "time_dns": 0.001886,
+              "time_tcp": 0.046162,
+              "time_tls": 0.097693,
+              "time_total": 2.070862,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.237.158.89",
+              "time_dns": 0.002131,
+              "time_tcp": 0.045099,
+              "time_tls": 0.17353,
+              "time_total": 2.149535,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.237.158.89",
+              "time_dns": 0.002888,
+              "time_tcp": 0.046191,
+              "time_tls": 0.098955,
+              "time_total": 2.32052,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 200,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "187.237.158.89",
+              "time_dns": 0.00261,
+              "time_tcp": 0.046954,
+              "time_tls": 0.114492,
+              "time_total": 2.538761,
+              "cloudflare_challenge": false
+            },
+            "httpx_browser": {
+              "status": 200,
+              "elapsed": 3.333,
+              "cloudflare_challenge": false,
+              "response_headers": {
+                "server": "Apache/2.4.37 (Rocky Linux) OpenSSL/1.1.1k",
+                "content-type": "text/html; charset=utf-8"
+              }
+            }
+          }
+        }
+      }
+    },
+    "github_ubuntu": {
+      "run": {
+        "url": "https://github.com/lehcimhdz/legismex/actions/runs/46785719742",
+        "commit": "571b2a693d00a287c9987d440003446c019feafe"
+      },
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "openssl": "OpenSSL 3.0.13 30 Jan 2024",
+      "httpx": "0.29.0",
+      "proxy_env_present": {
+        "HTTP_PROXY": false,
+        "HTTPS_PROXY": false,
+        "ALL_PROXY": false
+      },
+      "observations": {
+        "guerrero_po": {
+          "dns_addresses": [
+            "187.141.61.209"
+          ],
+          "variants": {
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.140365,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002356,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001696,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002241,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8001 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.138112,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.001852,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.136449,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002575,
+              "cloudflare_challenge": false
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.158
+            },
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.16
+            }
+          }
+        },
+        "qroo_po": {
+          "dns_addresses": [
+            "148.235.148.85"
+          ],
+          "variants": {
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to po.segob.qroo.gob.mx port 80 after 8001 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.271321,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.001234,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to po.segob.qroo.gob.mx port 80 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.00093,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002475,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to po.segob.qroo.gob.mx port 80 after 8001 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.130273,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.001895,
+              "cloudflare_challenge": false
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.287
+            },
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.29
+            }
+          }
+        },
+        "sinaloa_po": {
+          "dns_addresses": [
+            "104.21.53.246",
+            "172.67.221.29",
+            "2606:4700:3031::ac43:dd1d",
+            "2606:4700:3035::6815:35f6"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 403,
+              "elapsed": 0.044,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367c4cd905ec13-SEA",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 403,
+              "elapsed": 0.043,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367c4d1fb5ebe6-SEA",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.001384,
+              "time_tcp": 0.00684,
+              "time_tls": 0.018294,
+              "time_total": 0.035669,
+              "cloudflare_challenge": true
+            },
+            "curl_ipv4": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "172.67.221.29",
+              "time_dns": 0.000947,
+              "time_tcp": 0.00659,
+              "time_tls": 0.018573,
+              "time_total": 0.037802,
+              "cloudflare_challenge": true
+            },
+            "curl_browser": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.001065,
+              "time_tcp": 0.006156,
+              "time_tls": 0.021331,
+              "time_total": 0.041617,
+              "cloudflare_challenge": true
+            },
+            "curl_tls12": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.00113,
+              "time_tcp": 0.006546,
+              "time_tls": 0.025815,
+              "time_total": 0.046384,
+              "cloudflare_challenge": true
+            }
+          }
+        },
+        "sonora_po": {
+          "dns_addresses": [
+            "104.20.41.218",
+            "172.66.155.19",
+            "2606:4700:10::6814:29da",
+            "2606:4700:10::ac42:9b13"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 403,
+              "elapsed": 0.04,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367c4e9d8b2849-SEA",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 403,
+              "elapsed": 0.046,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367c4edabd5b40-SEA",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "172.66.155.19",
+              "time_dns": 0.001139,
+              "time_tcp": 0.005962,
+              "time_tls": 0.022165,
+              "time_total": 0.042004,
+              "cloudflare_challenge": true
+            },
+            "curl_ipv4": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "172.66.155.19",
+              "time_dns": 0.000989,
+              "time_tcp": 0.006656,
+              "time_tls": 0.020367,
+              "time_total": 0.042654,
+              "cloudflare_challenge": true
+            },
+            "curl_browser": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "172.66.155.19",
+              "time_dns": 0.000961,
+              "time_tcp": 0.006317,
+              "time_tls": 0.019611,
+              "time_total": 0.043918,
+              "cloudflare_challenge": true
+            },
+            "curl_tls12": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.20.41.218",
+              "time_dns": 0.001162,
+              "time_tcp": 0.006687,
+              "time_tls": 0.026573,
+              "time_total": 0.048438,
+              "cloudflare_challenge": true
+            }
+          }
+        },
+        "tabasco_po": {
+          "dns_addresses": [
+            "187.157.9.79"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.316
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.013
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.095948,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002567,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.000867,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002201,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.139958,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.00246,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8001 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.138447,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.001933,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "tlaxcala_po": {
+          "dns_addresses": [
+            "187.157.173.179"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.223
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8001 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.136488,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.001434,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.000748,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002381,
+              "cloudflare_challenge": false
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.151
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.003179,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002772,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001664,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002299,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "veracruz": {
+          "dns_addresses": [
+            "201.134.138.249"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.154
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.145
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8000 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.155692,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.00062,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.000732,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002429,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.023107,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.00252,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.022901,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002518,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "veracruz_po": {
+          "dns_addresses": [
+            "187.157.136.28"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.212
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8000 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.273515,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.000833,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.000659,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002133,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.136889,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002444,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.137089,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002613,
+              "cloudflare_challenge": false
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.292
+            }
+          }
+        },
+        "zacatecas_po": {
+          "dns_addresses": [
+            "187.237.158.89"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.143
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8001 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.188899,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.001328,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.053914,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002482,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.000865,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.002531,
+              "cloudflare_challenge": false
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.207
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8002 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.137345,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.00278,
+              "cloudflare_challenge": false
+            }
+          }
+        }
+      }
+    },
+    "github_macos": {
+      "run": {
+        "url": "https://github.com/lehcimhdz/legismex/actions/runs/46786053081",
+        "commit": "3ccbfeb6ca2eb0821cc55accb2321eeb54e7d5db"
+      },
+      "python": "3.11.9 (v3.11.9:de54cf5be3, Apr  2 2024, 07:12:50) [Clang 13.0.0 (clang-1300.0.29.30)]",
+      "platform": "macOS-15.8.2-arm64-arm-64bit",
+      "openssl": "OpenSSL 3.0.13 30 Jan 2024",
+      "httpx": "0.29.0",
+      "proxy_env_present": {
+        "HTTP_PROXY": false,
+        "HTTPS_PROXY": false,
+        "ALL_PROXY": false
+      },
+      "observations": {
+        "guerrero_po": {
+          "dns_addresses": [
+            "187.141.61.209"
+          ],
+          "variants": {
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.088
+            },
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.093
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8038 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.005877,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.038561,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8034 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.006592,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.034817,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8073 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.005698,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.073521,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodicooficial.guerrero.gob.mx port 443 after 8062 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.004689,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.062794,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "qroo_po": {
+          "dns_addresses": [
+            "148.235.148.85"
+          ],
+          "variants": {
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.027
+            },
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.034
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to po.segob.qroo.gob.mx port 80 after 8018 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001953,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.018194,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to po.segob.qroo.gob.mx port 80 after 8053 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001456,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.053229,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to po.segob.qroo.gob.mx port 80 after 8075 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.002767,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.07575,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "sinaloa_po": {
+          "dns_addresses": [
+            "104.21.53.246",
+            "172.67.221.29"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 403,
+              "elapsed": 0.137,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367fdf8929054d-PDX",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 403,
+              "elapsed": 0.089,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367fe02fe68f7a-PDX",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "172.67.221.29",
+              "time_dns": 0.001725,
+              "time_tcp": 0.021896,
+              "time_tls": 0.078439,
+              "time_total": 0.117535,
+              "cloudflare_challenge": true
+            },
+            "curl_ipv4": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.001106,
+              "time_tcp": 0.02202,
+              "time_tls": 0.051437,
+              "time_total": 0.105474,
+              "cloudflare_challenge": true
+            },
+            "curl_browser": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.001273,
+              "time_tcp": 0.003858,
+              "time_tls": 0.013195,
+              "time_total": 0.040414,
+              "cloudflare_challenge": true
+            },
+            "curl_tls12": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.21.53.246",
+              "time_dns": 0.001418,
+              "time_tcp": 0.023265,
+              "time_tls": 0.07653,
+              "time_total": 0.114906,
+              "cloudflare_challenge": true
+            }
+          }
+        },
+        "sonora_po": {
+          "dns_addresses": [
+            "104.20.41.218",
+            "172.66.155.19"
+          ],
+          "variants": {
+            "httpx_original": {
+              "status": 403,
+              "elapsed": 0.055,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367fe39f7d15a8-SJC",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "httpx_browser": {
+              "status": 403,
+              "elapsed": 0.035,
+              "cloudflare_challenge": true,
+              "response_headers": {
+                "server": "cloudflare",
+                "cf-mitigated": "challenge",
+                "cf-ray": "a6367fe3da459657-SJC",
+                "content-type": "text/html; charset=UTF-8"
+              }
+            },
+            "curl_default": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.20.41.218",
+              "time_dns": 0.001519,
+              "time_tcp": 0.003817,
+              "time_tls": 0.032516,
+              "time_total": 0.085219,
+              "cloudflare_challenge": true
+            },
+            "curl_ipv4": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.20.41.218",
+              "time_dns": 0.001176,
+              "time_tcp": 0.00429,
+              "time_tls": 0.017251,
+              "time_total": 0.029122,
+              "cloudflare_challenge": true
+            },
+            "curl_browser": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.20.41.218",
+              "time_dns": 0.001783,
+              "time_tcp": 0.004522,
+              "time_tls": 0.033359,
+              "time_total": 0.063116,
+              "cloudflare_challenge": true
+            },
+            "curl_tls12": {
+              "status": 403,
+              "message": "",
+              "curl_exit": 0,
+              "remote_ip": "104.20.41.218",
+              "time_dns": 0.002032,
+              "time_tcp": 0.004669,
+              "time_tls": 0.018792,
+              "time_total": 0.025817,
+              "cloudflare_challenge": true
+            }
+          }
+        },
+        "tabasco_po": {
+          "dns_addresses": [
+            "187.157.9.79"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.007
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.018
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8048 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.002067,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.048716,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8038 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001367,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.038745,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8055 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001897,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.0555,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to tabasco.gob.mx port 443 after 8071 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.00165,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.071971,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "tlaxcala_po": {
+          "dns_addresses": [
+            "187.157.173.179"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.019
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.022
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8011 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.003395,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.011677,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8028 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001759,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.028875,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8064 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001614,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.064296,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to publicaciones.tlaxcala.gob.mx port 443 after 8065 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.00171,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.065463,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "veracruz": {
+          "dns_addresses": [
+            "201.134.138.249"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.01
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.007
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8058 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001035,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.058445,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8061 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001907,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.061981,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8062 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001377,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.062637,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to www.legisver.gob.mx port 443 after 8073 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001382,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.073804,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "veracruz_po": {
+          "dns_addresses": [
+            "187.157.136.28"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.004
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.008
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8071 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001103,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.072047,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8074 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001613,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.074484,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8069 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001613,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.069402,
+              "cloudflare_challenge": false
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to editoraveracruz.gob.mx port 443 after 8074 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.00186,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.074303,
+              "cloudflare_challenge": false
+            }
+          }
+        },
+        "zacatecas_po": {
+          "dns_addresses": [
+            "187.237.158.89"
+          ],
+          "variants": {
+            "httpx_original": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.003
+            },
+            "httpx_browser": {
+              "error": "ConnectTimeout",
+              "message": "timed out",
+              "elapsed": 8.027
+            },
+            "curl_default": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8045 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.002702,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.04597,
+              "cloudflare_challenge": false
+            },
+            "curl_ipv4": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8011 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.002553,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.011447,
+              "cloudflare_challenge": false
+            },
+            "curl_browser": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8062 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.001554,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.062111,
+              "cloudflare_challenge": false
+            },
+            "curl_tls12": {
+              "status": 0,
+              "message": "curl: (28) Failed to connect to periodico.zacatecas.gob.mx port 443 after 8066 ms: Timeout was reached",
+              "curl_exit": 28,
+              "remote_ip": "",
+              "time_dns": 0.002947,
+              "time_tcp": 0.0,
+              "time_tls": 0.0,
+              "time_total": 8.065673,
+              "cloudflare_challenge": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
