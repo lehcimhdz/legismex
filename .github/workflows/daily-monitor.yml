@@ -8,6 +8,10 @@ on:
   # Para permitir ejecutarlo de forma manual con un botón desde Github Actions
   workflow_dispatch:
 
+concurrency:
+  group: scraper-monitor
+  cancel-in-progress: false
+
 jobs:
   monitor:
     runs-on: ubuntu-24.04
@@ -54,18 +58,6 @@ jobs:
 
     - name: Reporte de Falla
       if: failure()
-      uses: actions/github-script@v7
-      with:
-        script: |
-          const fs = require('fs');
-          const report = fs.existsSync('scraper-report/summary.md')
-            ? fs.readFileSync('scraper-report/summary.md', 'utf8')
-            : 'La auditoría no llegó a generar un reporte. Revisa los pasos de instalación.';
-          // Si el paso anterior fracasa, este bot abrirá un Issue de alerta.
-          await github.rest.issues.create({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            title: '🚨 Alerta: Monitor Diario detectó una caída en un Scraper',
-            body: `${report}\n\n[Ejecución y logs completos](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}). Descarga el artefacto scraper-report para ver el diagnóstico de cada intento.`,
-            labels: ['bug']
-          })
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python scripts/report_monitor_failure.py

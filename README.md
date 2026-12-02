@@ -1,4 +1,10 @@
-# 🏛️ legismex
+# legismex
+
+[![PyPI](https://img.shields.io/pypi/v/legismex)](https://pypi.org/project/legismex/)
+[![Python 3.9 | 3.10 | 3.11 | 3.12](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue)](https://github.com/lehcimhdz/legismex/blob/main/pyproject.toml)
+[![Licencia MIT](https://img.shields.io/github/license/lehcimhdz/legismex?label=license)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/lehcimhdz/legismex/python-app.yml?branch=main&label=CI&logo=github)](https://github.com/lehcimhdz/legismex/actions/workflows/python-app.yml)
+[![Monitor Diario](https://img.shields.io/github/actions/workflow/status/lehcimhdz/legismex/daily-monitor.yml?branch=main&label=Monitor&logo=github)](https://github.com/lehcimhdz/legismex/actions/workflows/daily-monitor.yml)
 
 > Biblioteca en Python para facilitar el acceso y análisis de información legislativa en México. 🇲🇽
 
@@ -171,11 +177,27 @@ El monitor diario reintenta una vez los timeouts, errores de conexión y HTTP
 Si el reintento falla, la auditoría conserva su código de salida de error.
 `--retries` admite de 0 a 3 reintentos; por defecto no reintenta.
 
+La única excepción temporal es el fallo DNS conocido de **Oaxaca PO**, seguido
+en [el issue #163](https://github.com/lehcimhdz/legismex/issues/163). El script se
+ejecuta diariamente y comprueba el host de la petición que falló: solo un
+`httpx.ConnectError` de DNS de `periodicooficial.oaxaca.gob.mx` se registra como
+`unavailable`, con una advertencia visible en Actions. Ese caso permite terminar
+la auditoría con código 0, sin contar la consulta como correcta. Otros hosts,
+errores de código, del parser, HTTP, TLS o timeouts siguen bloqueando el monitor.
+Cuando el portal responde correctamente vuelve a registrarse como `ok`; al
+resolverse el incidente debe retirarse la excepción temporal de `verify.py`.
+
 `--report-dir` guarda la salida completa de cada intento, `summary.json` y
 `summary.md`. GitHub Actions publica el resumen y adjunta los logs como artefacto
 `scraper-report`, incluso si la auditoría falla. El reporte conserva los fallos
 de las fuentes externas; una respuesta HTTP 403 o un dominio inaccesible requiere
 revisar el portal correspondiente.
+
+Una advertencia de Oaxaca no genera nuevos issues. Para los fallos bloqueantes,
+el monitor reutiliza el issue abierto de alertas (preferentemente el #163),
+conserva su discusión y actualiza el diagnóstico solo cuando cambia. Crea un
+issue únicamente si no existe uno abierto. Las ejecuciones del monitor se
+serializan para evitar duplicados por consultas simultáneas.
 
 La integración continua ahora ejecuta las pruebas unitarias y comprueba las
 importaciones en Python 3.9–3.12. Las anotaciones de Tamaulipas y Veracruz se
@@ -209,7 +231,8 @@ los portales nuevos de Guerrero, Michoacán, Veracruz y Zacatecas:
 
 El dominio `periodicooficial.oaxaca.gob.mx` devuelve NXDOMAIN en DNS público
 en esa fecha. El monitor conserva ese fallo: requiere que el proveedor restaure
-el dominio o publique una dirección alternativa verificable.
+el dominio o publique una dirección alternativa verificable. Mientras tanto,
+se muestra como fuente no disponible mediante la excepción temporal descrita arriba.
 
 La revisión del 12 de octubre de 2026 encontró y corrigió:
 
